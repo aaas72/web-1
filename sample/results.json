@@ -1,0 +1,60 @@
+{
+  "rules": {
+    "protocol": 30,
+    "mainnet_date": "2026-11-23",
+    "source": "https://developers.stellar.org/docs/networks/software-versions",
+    "sdks": [
+      {
+        "name": "@stellar/stellar-sdk",
+        "version": "17.3.0"
+      },
+      {
+        "name": "stellar-sdk",
+        "version": "17.3.0",
+        "note": "this package has moved to @stellar/stellar-sdk"
+      }
+    ]
+  },
+  "findings": [
+    {
+      "project": "example-wallet",
+      "file": "pnpm-lock.yaml",
+      "result": "appears ready",
+      "reason": "@stellar/stellar-sdk 17.4.0",
+      "found": {
+        "@stellar/stellar-sdk": [
+          "17.4.0"
+        ]
+      }
+    },
+    {
+      "project": "example-indexer",
+      "file": "package-lock.json",
+      "result": "appears not ready",
+      "reason": "@stellar/stellar-sdk 16.4.1, older than 17.3.0",
+      "found": {
+        "@stellar/stellar-sdk": [
+          "16.4.1"
+        ]
+      }
+    },
+    {
+      "project": "example-exchange",
+      "file": "package-lock.json",
+      "result": "unknown",
+      "reason": "several versions are installed, and the file does not say which one is used: @stellar/stellar-sdk 17.5.0; @stellar/stellar-sdk 14.2.0, older than 17.3.0",
+      "found": {
+        "@stellar/stellar-sdk": [
+          "14.2.0",
+          "17.5.0"
+        ]
+      }
+    },
+    {
+      "project": "example-website",
+      "file": "package-lock.json",
+      "result": "unknown",
+      "reason": "no Stellar SDK was found in the lock file"
+    }
+  ]
+}
