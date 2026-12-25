@@ -1,0 +1,32 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { render } from "../src/build.ts";
+
+const context = { checkedAt: new Date("2026-12-24T08:00:00Z"), sample: false };
+const rules = { protocol: 30, mainnet_date: "2026-11-23", source: "https://example.org", sdks: [{ name: "sdk", version: "17.3.0" }] };
+const finding = (project: string, result: string, file = "package-lock.json") => ({ project, file, result, reason: "sdk 1.0.0" });
+const board = (...findings: object[]) => render(JSON.stringify({ rules, findings }), context).get("index.html")!;
+
+test("the three results are counted separately", () => {
+  const page = board(finding("a/a", "appears ready"), finding("b/b", "unknown"), finding("c/c", "unknown"));
+  assert.match(page, /Appears ready<\/span>: 1/);
+  assert.match(page, /Appears not ready<\/span>: 0/);
+  assert.match(page, /Unknown<\/span>: 2/);
+});
+
+test("projects are sorted by name, not by result", () => {
+  const page = board(finding("z/ready", "appears ready"), finding("a/late", "appears not ready"));
+  assert.ok(page.indexOf("a/late") < page.indexOf("z/ready"));
+});
+
+test("each entry links to its file and to a correction", () => {
+  const page = board(finding("owner/name", "appears not ready", "apps/my app/pnpm-lock.yaml"));
+  assert.match(page, /https:\/\/github\.com\/owner\/name\/blob\/HEAD\/apps\/my%20app\/pnpm-lock\.yaml/);
+  assert.match(page, /issues\/new\?title=Correction%3A\+owner%2Fname/);
+  assert.doesNotMatch(board(finding("example-wallet", "unknown")), /blob\/HEAD/);
+});
+
+test("no label is stronger than “appears”", () => {
+  const page = board(finding("a/a", "appears ready"), finding("b/b", "appears not ready"));
+  assert.doesNotMatch(page, /<\/span> (Ready|Not ready)/);
+});
