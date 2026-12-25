@@ -43,11 +43,11 @@ jobs:
           code=0
           (cd "$RUNNER_TEMP/forkready" && go run ./cmd/forkready check --json --list projects.txt) > "$RUNNER_TEMP/results.json" || code=$?
           test "$code" -le 2
-          jq -e 'length > 0' "$RUNNER_TEMP/results.json" > /dev/null
+          jq -e '.findings | length > 0' "$RUNNER_TEMP/results.json" > /dev/null
       - name: Every listed project is on the board
         run: |
           listed=$(grep -vcE '^[[:space:]]*(#|$)' "$RUNNER_TEMP/forkready/projects.txt")
-          test "$(jq length "$RUNNER_TEMP/results.json")" -eq "$listed"
+          test "$(jq '.findings | length' "$RUNNER_TEMP/results.json")" -eq "$listed"
       - run: npm run build -- --results "$RUNNER_TEMP/results.json" --checked-at "$(cat "$RUNNER_TEMP/time")"
       - uses: actions/upload-pages-artifact@v3
         with:
