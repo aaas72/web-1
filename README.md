@@ -2,22 +2,44 @@
 
 **A public board showing how ready the Stellar ecosystem appears for the next network upgrade.**
 
-![Status](https://img.shields.io/badge/status-planned-lightgrey.svg) [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+![Status](https://img.shields.io/badge/status-early%20version-yellow.svg) [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-> **Status:** planned. There is no code or data here yet. Work starts when the main tool can check several projects and print JSON. The main project is [forkready/forkready](https://github.com/forkready/forkready).
+> **Status:** the pages work with saved results. The site is not published anywhere yet. The main project is [forkready/forkready](https://github.com/forkready/forkready).
 
 ## Why this exists
 
 Before each vote on an upgrade, the same question comes up: is everyone ready? [forkready](https://github.com/forkready/forkready) will collect the answers, and this site will put them on one page that anyone can read and share.
 
-## What we are building
+## Try it
+
+You need [Node.js](https://nodejs.org) 22.18 or newer. There is nothing to install.
+
+```bash
+git clone https://github.com/forkready/web forkready-web
+cd forkready-web
+npm run build
+```
+
+Open `dist/index.html` in a browser. The results are invented, and every page says so.
+
+### With real results
+
+You also need [Go](https://go.dev/dl/) 1.25 or newer. Start in the folder above this one:
+
+```bash
+git clone https://github.com/forkready/forkready
+(cd forkready && go run ./cmd/forkready check --json --list projects.txt) > results.json
+cd forkready-web
+npm run build -- --results ../results.json --checked-at "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+```
+
+## The pages
 
 | Page | What it shows |
 |---|---|
 | Board | Every listed project, its result, and the upgrade date with its source |
-| Project | The version found, the file it came from, and what to update |
-| Upgrade | What changes and which versions it needs |
-| Correction | How a team can fix or explain its entry |
+| Upgrade | Which versions are needed and where that is written |
+| Project (planned) | More detail: every version found, and what to update |
 
 ## How it fits together
 
@@ -36,33 +58,39 @@ flowchart LR
 - **"Appears" stays in every label.** Public code may differ from what a team runs.
 - **"Unknown" is not "not ready".** They look different and are counted separately, because mixing them would mislead validators.
 - **Every entry links to the file it came from.** A team can check our work in one click.
+- **Sorted by name.** Sorting by result would turn the board into a ranking.
+- **No framework.** A visitor gets plain pages, and a contributor can read the whole program in an hour. Development uses TypeScript and nothing else.
+- **Unknown values stop the build.** If the main tool changes its output, we keep the old page and do not publish a wrong one.
 
-## First version
+## What works and what does not
 
-It is finished when all of these are true:
+| Works | Not yet |
+|---|---|
+| The board and a page about the upgrade | A published site |
+| Pages that work without JavaScript, with a keyboard, on a phone, and in light and dark | A test with a real screen reader |
+| A warning when the results are more than a few days old | An automatic accessibility check |
+| Text from results is always escaped, and no script from another site can run | More languages |
 
-- [ ] The board is built from saved results.
-- [ ] Ready, not ready and unknown are counted separately.
-- [ ] Every entry shows its source file and when it was checked.
-- [ ] A team can open a correction in one click.
-- [ ] It works on a phone, with a keyboard and with a screen reader.
-
-Planned layout:
+## Project structure
 
 ```text
-src/pages/        board, project, upgrade, correction
-src/components/   result, counts, last checked
-sample/           saved results
+src/pages.ts     what each page says; most work happens here
+src/site.ts      name, menu and links
+src/layout.ts    the frame around every page
+src/html.ts      builds HTML and escapes every value
+src/check.ts     checks the results of the main tool
+src/build.ts     writes the files
+public/          styles and one small script
+sample/          invented results, the same as the main tool's own sample
+test/            rules for every page, and rules for what this site may say
 ```
-
-The planned language is TypeScript. The framework will be chosen in the first design issue.
 
 ## Roadmap
 
 | Stage | Work |
 |---|---|
-| 1 | Board from saved results |
-| 2 | Project and upgrade pages |
+| 1 (done) | Board and upgrade page, from saved results |
+| 2 | Publish the real results every week |
 | 3 | Search and filters |
 | 4 | History, to compare one upgrade with the next |
 
