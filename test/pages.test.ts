@@ -47,9 +47,8 @@ test("page.js formats UTC relative days accurately across edges", async () => {
     const checked = { dataset: { checkedAt: nowIso, oldAfterDays: "999" }, after: () => {} };
     const RealDate = Date;
     class FixedDate extends RealDate {
-      constructor(...args: ConstructorParameters<typeof Date>) {
-        if (args.length === 0) super(nowIso);
-        else super(...args);
+      constructor(value: number | string = nowIso) {
+        super(value);
       }
       static override now() { return RealDate.parse(nowIso); }
     }
